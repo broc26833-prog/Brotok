@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BroTok</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{margin:0;background:#000;color:#fff;font-family:Arial}
+#feed{height:100vh;overflow-y:scroll;scroll-snap-type:y mandatory}
+.vid{height:100vh;scroll-snap-align:start;position:relative}
+video{width:100%;height:100%;object-fit:cover}
+.cap{position:absolute;left:12px;bottom:80px;text-shadow:1px 1px 3px #000}
+.bar{position:fixed;bottom:0;left:0;right:0;background:#111;display:flex;justify-content:space-around;padding:14px;z-index:9}
+button{background:#fe2c55;color:#fff;border:0;padding:10px 16px;border-radius:8px}
+input{padding:10px;width:80%;margin:6px;border-radius:8px;border:0}
+#auth{padding:30px;text-align:center}
+.like{position:absolute;right:12px;bottom:100px;font-size:32px;background:none}
+</style></head><body>
+<div id="auth">
+<h1>BroTok</h1>
+<input id="email" placeholder="Email"><br>
+<input id="pass" type="password" placeholder="Password"><br>
+<input id="user" placeholder="Username"><br>
+<button onclick="signup()">Sign Up</button>
+<button onclick="login()">Login</button>
+<p id="msg"></p>
+</div>
+<div id="app" style="display:none">
+<div id="feed"></div>
+<div class="bar">
+<button onclick="load()">🏠 Home</button>
+<label style="background:#fff;color:#000;padding:10px 16px;border-radius:8px">➕ Upload
+<input type="file" accept="video/*" hidden onchange="upload(this)"></label>
+<button onclick="logout()">Logout</button>
+</div></div>
+<script>
+const sb=supabase.createClient(
+'https://rtukbcimnsjydlzpeuvh.supabase.co',
+'sb_publishable_QS4fui5ETpJLtk7zl5FLlg_pdzyC0WK'
+);
+let me=null;
+async function signup(){
+let {data,error}=await sb.auth.signUp({email:email.value,password:pass.value});
+if(error)return msg.innerText=error.message;
+if(data.user)await sb.from('profiles').insert({id:data.user.id,username:user.value});
+msg.innerText='Account created, now Login';
+}
+async function login(){
+let {data,error}=await sb.auth.signInWithPassword({email:email.value,password:pass.value});
+if(error)return msg.innerText=error.message;
+me=data.user;auth.style.display='none';app.style.display='block';load();
+}
+async function load(){
+let {data}=await sb.from('videos').select('*,profiles(username)').order('created_at',{ascending:false});
+feed.innerHTML=data.length?data.map(v=>`
+<div class="vid"><video src="${v.video_url}" loop controls playsinline></video>
+<div class="cap"><b>@${v.profiles?.username||'bro'}</b><br>${v.caption||''}</div>
+<button class="like" onclick="like('${v.id}')">❤️</button></div>`).join('')
+:'<div style="padding:40px;text-align:center">No video yet. Upload first BroTok!</div>';
+}
+async function upload(input){
+let f=input.files[0];if(!f)return;
+let cap=prompt('Caption?')||'';
+let path=me.id+'/'+Date.now()+'-'+f.name;
+let {error}=await sb.storage.from('videos').upload(path,f);
+if(error)return alert(error.message);
+let url=sb.storage.from('videos').getPublicUrl(path).data.publicUrl;
+await sb.from('videos').insert({user_id:me.id,video_url:url,caption:cap});
+alert('Uploaded!');load();
+}
+async function like(id){await sb.from('likes').insert({user_id:me.id,video_id:id});alert('Liked ❤️')}
+async function logout(){await sb.auth.signOut();location.reload()}
+</script></body></html>
