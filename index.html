@@ -569,9 +569,7 @@ async function saveProfile(){
   const {data,error}=await db.from("profiles").upsert({
    id:me.id,
    username,
-   phone,
    bio,
-   avatar_url
   },{onConflict:"id"})
   .select("id,username,phone,bio,avatar_url")
   .single();
@@ -588,13 +586,56 @@ async function saveProfile(){
   message("profileMessage",error.message);
  }finally{
   button.disabled=false;
+ policies. It has not been changed here.");
+}
+async function likeVideo(id,button){
+ if(!me){
+  alert("Please log in first.");
+  return;
+ }
+
+ const video=videos.find(v=>String(v.id)===String(id));
+ if(!video)return;
+
+ if(button.disabled)return;
+ button.disabled=true;
+
+ try{
+  if(video.likedByMe){
+   const {error}=await db.from("likes")
+    .delete()
+    .eq("video_id",id)
+    .eq("user_id",me.id);
+
+   if(error)throw error;
+
+   video.likedByMe=false;
+   video.likeCount=Math.max(0,(video.likeCount||0)-1);
+  }else{
+   const {error}=await db.from("likes").insert({
+    video_id:id,
+    user_id:me.id
+   });
+
+   if(error)throw error;
+
+   video.likedByMe=true;
+   video.likeCount=(video.likeCount||0)+1;
+  }
+
+  button.textContent=video.likedByMe?"♥":"♡";
+  button.style.color=video.likedByMe?"#168cff":"white";
+
+  const count=button.parentElement.querySelector(".like-count");
+  if(count)count.textContent=video.likeCount+" Likes";
+
+ }catch(error){
+  alert("Like error: "+error.message);
+  console.error(error);
+ }finally{
+  button.disabled=false;
  }
 }
-
-async function likeVideo(id){
- alert("The likes feature needs your existing likes table and policies. It has not been changed here.");
-}
-
 function saveVideo(id){
  if(!saved.includes(id))saved.push(id);
  localStorage.setItem("brotok_saved",JSON.stringify(saved));
