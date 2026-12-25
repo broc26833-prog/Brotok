@@ -6,116 +6,223 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BROTOK</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root{--bg:#05080f;--panel:#101827;--blue:#168cff;--light:#65b5ff;--muted:#9ba9bd}
+:root{
+ --bg:#05080f;
+ --panel:#101827;
+ --blue:#168cff;
+ --light:#65b5ff;
+ --muted:#9ba9bd;
+}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:white;font-family:Arial,sans-serif}
 button,input,textarea{font:inherit}
 button{cursor:pointer;border:0}
 .hidden{display:none!important}
-header{position:fixed;top:0;left:0;right:0;height:58px;background:#080e1b;border-bottom:1px solid #1c3453;display:flex;align-items:center;justify-content:space-between;padding:0 15px;z-index:10}
+header{
+ position:fixed;top:0;left:0;right:0;height:58px;
+ background:#080e1b;border-bottom:1px solid #1c3453;
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 15px;z-index:10
+}
 .logo{font-size:22px;font-weight:900;color:var(--light)}
 .header-btn{background:transparent;color:white;font-size:22px}
 .page{display:none;padding:80px 16px 90px;min-height:100vh}
 .page.active{display:block}
 #home{padding:0}
-.top-tabs{position:fixed;top:58px;left:0;right:0;z-index:5;display:flex;justify-content:center;gap:25px;padding:12px;background:#080e1bcc}
+.top-tabs{
+ position:fixed;top:58px;left:0;right:0;z-index:5;
+ display:flex;justify-content:center;gap:25px;
+ padding:12px;background:#080e1bcc
+}
 .top-tabs button{background:transparent;color:white;font-weight:bold}
 .top-tabs button.active{color:var(--light)}
-#feed{height:100dvh;overflow-y:auto;scroll-snap-type:y mandatory}
-.video-card{height:100dvh;position:relative;background:#000;display:flex;align-items:center;justify-content:center;scroll-snap-align:start;overflow:hidden}
+#feed{
+ height:100dvh;overflow-y:auto;
+ scroll-snap-type:y mandatory;
+}
+.video-card{
+ height:100dvh;min-height:400px;position:relative;
+ background:#000;display:flex;align-items:center;
+ justify-content:center;scroll-snap-align:start;
+ overflow:hidden
+}
 .video-card video{width:100%;height:100%;object-fit:contain}
-.video-info{position:absolute;bottom:95px;left:15px;right:80px;text-shadow:0 2px 5px #000;pointer-events:none}
-.video-actions{position:absolute;right:12px;bottom:110px;display:flex;flex-direction:column;gap:20px;text-align:center}
+.video-info{
+ position:absolute;bottom:95px;left:15px;right:80px;
+ text-shadow:0 2px 5px #000;pointer-events:none
+}
+.video-info button{pointer-events:auto}
+.video-actions{
+ position:absolute;right:12px;bottom:110px;
+ display:flex;flex-direction:column;gap:20px;text-align:center
+}
 .action{background:transparent;color:white;font-size:25px}
 .action-count{font-size:12px;margin-top:3px}
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:65px;background:#080e1b;border-top:1px solid #1c3453;display:flex;justify-content:space-around;align-items:center;z-index:10}
+.bottom-nav{
+ position:fixed;bottom:0;left:0;right:0;height:65px;
+ background:#080e1b;border-top:1px solid #1c3453;
+ display:flex;justify-content:space-around;align-items:center;z-index:10
+}
 .navitem{background:transparent;color:white;font-size:10px;flex:1;min-width:0}
 .navitem span{display:block;font-size:21px;margin-bottom:4px}
-.create-nav{background:var(--blue);color:white;border-radius:14px;width:40px;height:43px;font-size:28px;flex-shrink:0}
-.panel{background:var(--panel);padding:18px;border-radius:16px;border:1px solid #203957;margin-bottom:15px}
-.primary{background:linear-gradient(120deg,#0876e8,#65b5ff);color:white;padding:13px 18px;border-radius:10px;font-weight:bold;width:100%}
-.field{display:block;width:100%;padding:13px;margin:10px 0;background:#17243a;border:1px solid #29415f;border-radius:9px;color:white}
+.create-nav{
+ background:var(--blue);color:white;border-radius:14px;
+ width:40px;height:43px;font-size:28px;flex-shrink:0
+}
+.panel{
+ background:var(--panel);padding:18px;border-radius:16px;
+ border:1px solid #203957;margin-bottom:15px
+}
+.primary{
+ background:linear-gradient(120deg,#0876e8,#65b5ff);
+ color:white;padding:13px 18px;border-radius:10px;
+ font-weight:bold;width:100%
+}
+.primary:disabled{opacity:.6;cursor:not-allowed}
+.field{
+ display:block;width:100%;padding:13px;margin:10px 0;
+ background:#17243a;border:1px solid #29415f;
+ border-radius:9px;color:white
+}
 textarea.field{min-height:90px;resize:vertical}
 .muted{color:var(--muted)}
-.auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at top,#102746,#05080f 65%)}
+.auth{
+ min-height:100vh;display:flex;align-items:center;
+ justify-content:center;padding:20px;
+ background:radial-gradient(circle at top,#102746,#05080f 65%)
+}
 .authbox{width:100%;max-width:400px;text-align:center}
 .authbox h1{font-size:38px;color:var(--light)}
-.avatar{width:90px;height:90px;border-radius:50%;object-fit:cover;background:#203957;border:2px solid var(--blue)}
+.avatar{
+ width:90px;height:90px;border-radius:50%;
+ object-fit:cover;background:#203957;border:2px solid var(--blue)
+}
 .profile-stats{display:flex;justify-content:space-around;text-align:center;margin:18px 0}
 .profile-stats strong{display:block;font-size:20px}
 .profile-stats small{color:var(--muted)}
-.profile-video{width:100%;max-width:160px;aspect-ratio:9/16;object-fit:cover;background:#000;border-radius:9px}
+.profile-video{
+ width:100%;max-width:160px;aspect-ratio:9/16;
+ object-fit:cover;background:#000;border-radius:9px
+}
 .profile-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 a{color:var(--light)}
+.status{font-size:14px;min-height:20px;white-space:pre-wrap}
+.progress{
+ width:100%;height:8px;background:#25364e;
+ border-radius:10px;overflow:hidden;margin-top:10px
+}
+.progress div{height:100%;width:0;background:var(--blue)}
+.compact-results{display:flex;flex-direction:column;gap:14px}
+.compact-results .video-card{
+ height:auto;min-height:0;aspect-ratio:9/16;
+ max-height:620px;border:1px solid #203957;border-radius:12px
+}
+.compact-results .video-info{bottom:75px}
+.compact-results .video-actions{bottom:75px}
+#sharedVideo{padding-top:80px}
+.small-btn{
+ background:#168cff;color:white;border-radius:8px;
+ padding:7px 12px;font-size:13px
+}
 </style>
 </head>
+
 <body>
 
+<!-- AUTHENTICATION -->
 <section id="auth" class="auth">
  <div class="authbox">
   <h1>♛ BROTOK</h1>
   <p>Create your world. Share your story.</p>
+
   <div class="panel">
    <input id="email" class="field" type="email" placeholder="Email address">
    <input id="password" class="field" type="password" placeholder="Password">
-   <button class="primary" onclick="signUp()">CREATE ACCOUNT</button>
-   <p>Already have an account? <a href="#" onclick="signIn();return false">Login</a></p>
-   <p id="authMessage" class="muted"></p>
+
+   <button class="primary" id="authButton" onclick="signUp()">CREATE ACCOUNT</button>
+
+   <p id="authSwitchText">
+    Already have an account?
+    <a href="#" onclick="switchAuthMode('login');return false">Login</a>
+   </p>
+
+   <p>
+    <a href="#" onclick="forgotPassword();return false">Forgot password?</a>
+   </p>
+
+   <p id="authMessage" class="status muted"></p>
   </div>
  </div>
 </section>
 
+<!-- MAIN APP -->
 <div id="app" class="hidden">
+
 <header>
  <div class="logo">♛ BROTOK</div>
  <div>
   <button class="header-btn" onclick="showPage('explore')">⌕</button>
   <button class="header-btn" onclick="showPage('notifications')">♧</button>
+  <button class="header-btn" onclick="showPage('messages')">✉</button>
   <button class="header-btn" onclick="showPage('profile')">◎</button>
  </div>
 </header>
 
+<!-- HOME -->
 <div id="home" class="page active">
  <div class="top-tabs">
   <button class="active" onclick="setFeed('for-you',this)">For You</button>
   <button onclick="setFeed('following',this)">Following</button>
   <button onclick="setFeed('trending',this)">Trending</button>
  </div>
- <div id="feed" style="padding-top:105px">
-  <p style="text-align:center">Loading BROTOK...</p>
+
+ <div id="feed">
+  <p style="text-align:center;padding-top:120px">Loading BROTOK...</p>
  </div>
 </div>
 
+<!-- EXPLORE -->
 <div id="explore" class="page">
  <h2>Explore BROTOK</h2>
  <input id="searchInput" class="field" placeholder="Search videos or creators">
  <button class="primary" onclick="searchVideos()">SEARCH</button>
- <div id="searchResults"></div>
+ <div id="searchResults" class="compact-results"></div>
 </div>
 
+<!-- SAVED -->
 <div id="saved" class="page">
  <h2>🔖 Saved videos</h2>
- <div id="savedList"></div>
+ <div id="savedList" class="compact-results"></div>
 </div>
 
+<!-- NOTIFICATIONS -->
 <div id="notifications" class="page">
  <h2>Notifications</h2>
- <p class="muted">Your notifications will appear here.</p>
+ <p class="muted">Notifications are not connected yet. A notifications table and database policies are needed to show likes and follows here.</p>
 </div>
 
+<!-- CREATE -->
 <div id="create" class="page">
  <h2>Create on BROTOK</h2>
+
  <div class="panel">
   <h3>Upload a video</h3>
   <p class="muted">Share your moments with the BROTOK community.</p>
-  <input id="videoFile" class="field" type="file" accept="video/*">
+
+  <input id="videoFile" class="field" type="file" accept="video/mp4,video/webm">
   <input id="caption" class="field" placeholder="Write a caption...">
+
   <button id="uploadButton" class="primary" onclick="uploadVideo()">UPLOAD VIDEO</button>
-  <p id="uploadMessage" class="muted"></p>
+
+  <div class="progress"><div id="uploadProgress"></div></div>
+  <p id="uploadMessage" class="status muted"></p>
+  <p class="muted">MP4 and WebM only. Maximum file size: 100 MB. Maximum duration: 3 minutes.</p>
  </div>
 </div>
 
+<!-- MESSAGES -->
 <div id="messages" class="page">
  <h2>Messages</h2>
  <div class="panel">
@@ -124,24 +231,36 @@ a{color:var(--light)}
  </div>
 </div>
 
+<!-- PROFILE -->
 <div id="profile" class="page">
  <h2>Creator profile</h2>
+
  <div class="panel" style="text-align:center">
   <img id="profileAvatar" class="avatar" alt="Profile picture">
   <h2 id="profileUsername">Loading profile...</h2>
   <p id="profileBio" class="muted"></p>
+
   <div class="profile-stats">
    <div><strong id="videoCount">0</strong><small>Videos</small></div>
    <div><strong id="followerCount">0</strong><small>Followers</small></div>
    <div><strong id="followingCount">0</strong><small>Following</small></div>
   </div>
+
   <button class="primary" onclick="openEditProfile()">EDIT PROFILE</button>
   <button class="primary" style="margin-top:9px;background:#25364e" onclick="logout()">LOG OUT</button>
  </div>
+
  <h3>Your videos</h3>
  <div id="myVideos" class="profile-grid"></div>
 </div>
 
+<!-- SHARED VIDEO -->
+<div id="sharedVideo" class="page">
+ <h2>Shared BROTOK video</h2>
+ <div id="sharedVideoBox" class="compact-results"></div>
+</div>
+
+<!-- ABOUT -->
 <div id="about" class="page">
  <h2>About BROTOK</h2>
  <div class="panel">
@@ -149,8 +268,10 @@ a{color:var(--light)}
   <p>BROTOK is a platform for sharing videos, discovering creators and expressing yourself.</p>
  </div>
 </div>
+
 </div>
 
+<!-- NAVIGATION -->
 <nav class="bottom-nav hidden" id="bottomNav">
  <button class="navitem" onclick="showPage('home')"><span>⌂</span>Home</button>
  <button class="navitem" onclick="showPage('explore')"><span>⌕</span>Explore</button>
@@ -160,46 +281,89 @@ a{color:var(--light)}
  <button class="navitem" onclick="showPage('about')"><span>ⓘ</span>About</button>
 </nav>
 
+<!-- EDIT PROFILE -->
 <div id="editProfile" class="hidden" style="position:fixed;inset:0;background:#000d;z-index:30;overflow:auto;padding:25px 15px">
  <div class="panel" style="max-width:450px;margin:35px auto">
   <div style="display:flex;justify-content:space-between;align-items:center">
    <h2>Edit profile</h2>
    <button onclick="closeEditProfile()" style="background:transparent;color:white;font-size:25px">×</button>
   </div>
+
   <label>Username</label>
   <input id="editUsername" class="field" maxlength="30" placeholder="Your username">
+
   <label>Phone</label>
   <input id="editPhone" class="field" placeholder="Phone number">
+
   <label>Bio</label>
   <textarea id="editBio" class="field" maxlength="160" placeholder="Tell people about yourself"></textarea>
+
   <label>Profile picture URL</label>
   <input id="editAvatar" class="field" placeholder="Paste an image URL">
+
   <button class="primary" id="saveProfileButton" onclick="saveProfile()">SAVE PROFILE</button>
-  <p id="profileMessage" class="muted"></p>
+  <p id="profileMessage" class="status muted"></p>
  </div>
 </div>
 
 <script>
+/* SUPABASE CONNECTION */
 const SUPABASE_URL="https://rtukbcimnsjydlzpeuvh.supabase.co";
-const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ0dWtiY2ltbnNqeWRsenBldXZoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMjM0MDEsImV4cCI6MjExMzU5OTQwMX0.LSkKV20sbj1kh73uXAutNhjM-F4kGBOKbZyawlY3fqY";
+const SUPABASE_KEY="YOUR_EXISTING_SUPABASE_ANON_KEY";
 
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
 let me=null;
 let myProfile=null;
 let videos=[];
-let saved=JSON.parse(localStorage.getItem("brotok_saved")||"[]");
+let followingIds=new Set();
+let saved=[];
 let currentFeed="for-you";
 let loadingUpload=false;
+let authMode="signup";
+let appStarting=null;
+let videosLoaded=false;
+let observer=null;
+let currentSession=null;
+
+const MAX_VIDEO_SIZE=100*1024*1024;
+const MAX_VIDEO_DURATION=180;
+
+/* SAFE LOCAL STORAGE */
+function readSaved(){
+ try{
+  const value=JSON.parse(localStorage.getItem("brotok_saved")||"[]");
+  return Array.isArray(value)?[...new Set(value.map(String))]:[];
+ }catch(error){
+  console.warn("Saved videos storage was invalid.",error);
+  return [];
+ }
+}
+
+saved=readSaved();
+
+function writeSaved(){
+ try{
+  localStorage.setItem("brotok_saved",JSON.stringify(saved));
+  return true;
+ }catch(error){
+  console.error(error);
+  alert("Could not save on this device. Check your device storage.");
+  return false;
+ }
+}
 
 function message(id,text){
  const el=document.getElementById(id);
  if(el)el.textContent=text;
 }
+
 function escapeHTML(value){
  return String(value??"").replace(/[&<>"']/g,c=>({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
 }
+
 function safeURL(value){
  try{
   const u=new URL(value);
@@ -207,49 +371,140 @@ function safeURL(value){
  }catch{return "";}
 }
 
-async function init(){
- if(SUPABASE_KEY==="YOUR_SUPABASE_PUBLISHABLE_KEY"){
-  message("authMessage","Add your existing Supabase publishable key in the code first.");
-  return;
- }
- const {data,error}=await db.auth.getSession();
- if(error){message("authMessage",error.message);return;}
- if(data.session){
-  me=data.session.user;
-  await startApp();
+function fallbackAvatar(){
+ return "data:image/svg+xml,"+encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100%" height="100%" fill="#203957"/><text x="50%" y="55%" text-anchor="middle" fill="white" font-size="35">B</text></svg>'
+ );
+}
+
+/* AUTH MODE */
+function switchAuthMode(mode){
+ authMode=mode;
+
+ const button=document.getElementById("authButton");
+ const switchText=document.getElementById("authSwitchText");
+
+ button.disabled=false;
+ message("authMessage","");
+
+ if(mode==="login"){
+  button.textContent="LOGIN";
+  button.onclick=signIn;
+  switchText.innerHTML='Don’t have an account? <a href="#" onclick="switchAuthMode(\'signup\');return false">Create account</a>';
+ }else{
+  button.textContent="CREATE ACCOUNT";
+  button.onclick=signUp;
+  switchText.innerHTML='Already have an account? <a href="#" onclick="switchAuthMode(\'login\');return false">Login</a>';
  }
 }
 
+/* FORGOT PASSWORD */
+async function forgotPassword(){
+ const email=document.getElementById("email").value.trim();
+
+ if(!email){
+  message("authMessage","Enter your email address first.");
+  return;
+ }
+
+ message("authMessage","Sending password reset email...");
+
+ try{
+  const {error}=await db.auth.resetPasswordForEmail(email,{
+   redirectTo:location.origin+location.pathname
+  });
+
+  if(error)throw error;
+
+  message("authMessage","If an account exists for that email, a password reset link will be sent. Check your inbox.");
+ }catch(error){
+  message("authMessage","Password reset error: "+error.message);
+ }
+}
+
+/* USERNAME */
+function validUsername(value){
+ return /^[a-zA-Z0-9_]{3,20}$/.test(value);
+}
+
+function makeUsername(){
+ const base=((me?.email||"creator").split("@")[0]||"creator")
+  .toLowerCase().replace(/[^a-z0-9_]/g,"").slice(0,12)||"creator";
+
+ return base+"_"+me.id.slice(0,6);
+}
+
+/* AUTH */
 async function signUp(){
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
- if(!email||!password){message("authMessage","Enter your email and password.");return;}
- const {data,error}=await db.auth.signUp({email,password});
- if(error){message("authMessage",error.message);return;}
- if(data.session){
-  me=data.user;
-  await startApp();
- }else{
-  message("authMessage","Account created. Confirm your email, then log in.");
+
+ if(!email||!password){
+  message("authMessage","Enter your email and password.");
+  return;
+ }
+
+ if(password.length<6){
+  message("authMessage","Your password must be at least 6 characters.");
+  return;
+ }
+
+ const button=document.getElementById("authButton");
+ button.disabled=true;
+ message("authMessage","Creating your account...");
+
+ try{
+  const {data,error}=await db.auth.signUp({email,password});
+  if(error)throw error;
+
+  if(data.session){
+   currentSession=data.session;
+   me=data.user;
+   await startApp();
+  }else{
+   message("authMessage","Account request completed. If this email is already registered, try logging in. Otherwise confirm your email, then log in.");
+  }
+ }catch(error){
+  message("authMessage",error.message);
+ }finally{
+  button.disabled=false;
  }
 }
 
 async function signIn(){
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
- if(!email||!password){message("authMessage","Enter your email and password.");return;}
- const {data,error}=await db.auth.signInWithPassword({email,password});
- if(error){message("authMessage",error.message);return;}
- me=data.user;
- await startApp();
+
+ if(!email||!password){
+  message("authMessage","Enter your email and password.");
+  return;
+ }
+
+ const button=document.getElementById("authButton");
+ button.disabled=true;
+ message("authMessage","Logging in...");
+
+ try{
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(error)throw error;
+
+  currentSession=data.session;
+  me=data.user;
+  await startApp();
+ }catch(error){
+  message("authMessage",error.message);
+ }finally{
+  button.disabled=false;
+ }
 }
 
+/* PROFILE SETUP */
 async function ensureProfile(){
  if(!me)throw new Error("You are not logged in.");
 
  const {data:existing,error:readError}=await db
   .from("profiles")
-  .select("id,username,phone,bio,avatar_url")
+  .select("id,username,bio,avatar_url")
   .eq("id",me.id)
   .maybeSingle();
 
@@ -260,34 +515,66 @@ async function ensureProfile(){
   return existing;
  }
 
- const defaultUsername=(me.email||"creator").split("@")[0];
-
  const {data:created,error:createError}=await db
   .from("profiles")
   .upsert({
    id:me.id,
-   username:defaultUsername
+   username:makeUsername()
   },{onConflict:"id"})
-  .select("id,username,phone,bio,avatar_url")
+  .select("id,username,bio,avatar_url")
   .single();
 
  if(createError)throw new Error("Could not create your profile: "+createError.message);
+
  myProfile=created;
  return created;
 }
 
+/* PRIVATE PHONE NUMBER */
+async function loadPrivatePhone(){
+ const input=document.getElementById("editPhone");
+
+ const {data,error}=await db
+  .from("private_profiles")
+  .select("phone")
+  .eq("user_id",me.id)
+  .maybeSingle();
+
+ if(error){
+  console.warn("Private phone table is not ready:",error.message);
+  input.value="";
+  return;
+ }
+
+ input.value=data?.phone||"";
+}
+
+/* START APP ONCE */
 async function startApp(){
- document.getElementById("auth").classList.add("hidden");
- document.getElementById("app").classList.remove("hidden");
- document.getElementById("bottomNav").classList.remove("hidden");
+ if(!me)return;
+ if(appStarting)return appStarting;
+
+ appStarting=(async()=>{
+  document.getElementById("auth").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+  document.getElementById("bottomNav").classList.remove("hidden");
+
+  try{
+   await ensureProfile();
+   await loadFollowingIds();
+   await loadVideos();
+   await loadMyProfile();
+   await handleSharedLink();
+  }catch(error){
+   console.error(error);
+   alert(error.message);
+  }
+ })();
 
  try{
-  await ensureProfile();
-  await loadVideos();
-  await loadMyProfile();
- }catch(error){
-  console.error(error);
-  alert(error.message);
+  await appStarting;
+ }finally{
+  appStarting=null;
  }
 }
 
@@ -296,195 +583,616 @@ async function logout(){
  location.reload();
 }
 
+/* NAVIGATION */
 function showPage(page){
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+
  const target=document.getElementById(page);
  if(!target)return;
+
  target.classList.add("active");
 
- if(page==="home")loadVideos();
+ if(page==="home"&&!videosLoaded)loadVideos();
  if(page==="saved")loadSaved();
  if(page==="profile")loadMyProfile();
+
+ if(page!=="home")pauseAllVideos();
 }
 
 function setFeed(type,button){
  currentFeed=type;
+
  document.querySelectorAll(".top-tabs button").forEach(b=>b.classList.remove("active"));
  button.classList.add("active");
+
  loadVideos();
 }
 
-async function loadVideos(){
- const feed=document.getElementById("feed");
- feed.innerHTML="<p style='text-align:center'>Loading BROTOK...</p>";
+/* FOLLOWING IDS */
+async function loadFollowingIds(){
+ followingIds=new Set();
 
- let query=db.from("videos").select("*").order("created_at",{ascending:false}).limit(50);
- const {data,error}=await query;
+ const {data,error}=await db.from("follows")
+  .select("following_id")
+  .eq("follower_id",me.id);
 
  if(error){
-  feed.innerHTML="<p style='padding:20px'>Could not load videos: "+escapeHTML(error.message)+"</p>";
+  console.error("Following list error:",error.message);
   return;
  }
 
- videos=data||[];
+ (data||[]).forEach(f=>followingIds.add(String(f.following_id)));
+}
 
- const ids=[...new Set(videos.map(v=>v.user_id).filter(Boolean))];
+/* LOAD VIDEO LIKES */
+async function addLikesToVideos(list){
+ if(!list.length)return list;
+
+ const ids=list.map(v=>v.id);
+
+ const {data:likes,error}=await db.from("likes")
+  .select("video_id,user_id")
+  .in("video_id",ids);
+
+ if(error){
+  console.error("Likes loading error:",error.message);
+  return list.map(v=>({...v,likeCount:0,likedByMe:false}));
+ }
+
+ return list.map(v=>{
+  const matching=(likes||[]).filter(l=>String(l.video_id)===String(v.id));
+
+  return {
+   ...v,
+   likeCount:matching.length,
+   likedByMe:matching.some(l=>l.user_id===me.id)
+  };
+ });
+}
+
+/* LOAD VIDEOS */
+async function loadVideos(){
+ const feed=document.getElementById("feed");
+ if(!feed)return;
+
+ pauseAllVideos();
+ feed.innerHTML="<p style='text-align:center;padding-top:120px'>Loading BROTOK...</p>";
+
+ let query=db.from("videos")
+  .select("*")
+  .order("created_at",{ascending:false})
+  .limit(50);
+
+ const {data,error}=await query;
+
+ if(error){
+  feed.innerHTML="<p style='padding:120px 20px 20px'>Could not load videos: "+escapeHTML(error.message)+"</p>";
+  return;
+ }
+
+ let loaded=data||[];
+
+ const userIds=[...new Set(loaded.map(v=>v.user_id).filter(Boolean))];
  let profileMap={};
 
- if(ids.length){
+ if(userIds.length){
   const {data:profiles,error:profileError}=await db
    .from("profiles")
    .select("id,username,avatar_url")
-   .in("id",ids);
+   .in("id",userIds);
 
   if(!profileError){
    (profiles||[]).forEach(p=>profileMap[p.id]=p);
   }
  }
 
- videos=videos.map(v=>({
+ loaded=loaded.map(v=>({
   ...v,
   creator:profileMap[v.user_id]||null
  }));
 
- if(videos.length){
-  const videoIds=videos.map(v=>v.id);
-  const {data:likes,error:likesError}=await db
-   .from("likes")
-   .select("video_id,user_id")
-   .in("video_id",videoIds);
+ loaded=await addLikesToVideos(loaded);
+ videos=loaded;
+ videosLoaded=true;
 
-  if(likesError){
-   console.error("Likes loading error:",likesError.message);
-   videos=videos.map(v=>({...v,likeCount:0,likedByMe:false}));
-  }else{
-   videos=videos.map(v=>{
-    const videoLikes=(likes||[]).filter(l=>String(l.video_id)===String(v.id));
-    return {
-     ...v,
-     likeCount:videoLikes.length,
-     likedByMe:videoLikes.some(l=>l.user_id===me.id)
-    };
-   });
-  }
+ let display=[...videos];
+
+ if(currentFeed==="following"){
+  display=videos.filter(v=>followingIds.has(String(v.user_id)));
  }
 
- renderVideos(videos,feed);
+ if(currentFeed==="trending"){
+  const cutoff=Date.now()-7*24*60*60*1000;
+
+  display=videos.filter(v=>{
+   const created=new Date(v.created_at).getTime();
+   return Number.isFinite(created)&&created>=cutoff;
+  });
+
+  display.sort((a,b)=>(b.likeCount||0)-(a.likeCount||0));
+ }
+
+ renderVideos(display,feed,false);
 }
 
-function renderVideos(list,container){
- container.innerHTML="";
- if(!list.length){
-  container.innerHTML="<p style='text-align:center;padding:25px'>No videos yet. Be the first to upload!</p>";
+/* FOLLOW AND UNFOLLOW */
+async function toggleFollow(userId,button){
+ if(!me)return;
+
+ if(String(userId)===String(me.id)){
+  alert("You cannot follow yourself.");
   return;
  }
+
+ if(button.disabled)return;
+
+ button.disabled=true;
+ const id=String(userId);
+ const isFollowing=followingIds.has(id);
+
+ try{
+  if(isFollowing){
+   const {error}=await db.from("follows")
+    .delete()
+    .eq("follower_id",me.id)
+    .eq("following_id",userId);
+
+   if(error)throw error;
+
+   followingIds.delete(id);
+  }else{
+   const {error}=await db.from("follows").insert({
+    follower_id:me.id,
+    following_id:userId
+   });
+
+   if(error){
+    if(error.code==="23505"){
+     followingIds.add(id);
+    }else{
+     throw error;
+    }
+   }else{
+    followingIds.add(id);
+   }
+  }
+
+  button.textContent=followingIds.has(id)?"Following":"Follow";
+  await updateMyFollowCounts();
+
+  if(currentFeed==="following"){
+   await loadVideos();
+  }
+ }catch(error){
+  alert("Follow error: "+error.message);
+  console.error(error);
+ }finally{
+  button.disabled=false;
+ }
+}
+
+/* DISPLAY VIDEO CARDS */
+function renderVideos(list,container,compact=true){
+ pauseAllVideos();
+ container.innerHTML="";
+
+ if(!list.length){
+  container.innerHTML="<p style='text-align:center;padding:25px'>No videos found.</p>";
+  return;
+ }
+
+ if(compact)container.classList.add("compact-results");
+ else container.classList.remove("compact-results");
 
  list.forEach(v=>{
   const card=document.createElement("div");
   card.className="video-card";
 
   const video=document.createElement("video");
-  video.src=v.video_url;
+  const url=safeURL(v.video_url);
+
+  if(url)video.src=url;
+  else video.poster="";
   video.controls=true;
   video.loop=true;
+  video.muted=true;
   video.playsInline=true;
   video.preload="metadata";
 
   const info=document.createElement("div");
   info.className="video-info";
-  const username=v.creator?.username||"creator";
-  info.innerHTML="<b>@"+escapeHTML(username)+"</b><p>"+escapeHTML(v.caption||"")+"</p>";
+
+  const username=document.createElement("b");
+  username.textContent="@"+(v.creator?.username||"creator");
+  info.appendChild(username);
+
+  if(v.user_id&&String(v.user_id)!==String(me.id)){
+   const follow=document.createElement("button");
+   follow.className="small-btn";
+   follow.style.marginLeft="9px";
+   follow.textContent=followingIds.has(String(v.user_id))?"Following":"Follow";
+   follow.addEventListener("click",()=>toggleFollow(v.user_id,follow));
+   info.appendChild(follow);
+  }
+
+  const caption=document.createElement("p");
+  caption.textContent=v.caption||"";
+  info.appendChild(caption);
 
   const actions=document.createElement("div");
   actions.className="video-actions";
-  actions.innerHTML=`
-   <div><button class="action" onclick="likeVideo('${escapeHTML(v.id)}',this)" style="color:${v.likedByMe?'#168cff':'white'}">${v.likedByMe?'♥':'♡'}</button><div class="action-count like-count">${v.likeCount||0} Likes</div></div>
-   <div><button class="action" onclick="saveVideo('${escapeHTML(v.id)}')">🔖</button><div class="action-count">Save</div></div>
-   <div><button class="action" onclick="shareVideo('${escapeHTML(v.id)}')">↗</button><div class="action-count">Share</div></div>
-  `;
 
+  const likeBox=document.createElement("div");
+  const likeButton=document.createElement("button");
+  likeButton.className="action";
+  likeButton.dataset.videoId=String(v.id);
+  likeButton.textContent=v.likedByMe?"♥":"♡";
+  likeButton.style.color=v.likedByMe?"#168cff":"white";
+
+  const likeCount=document.createElement("div");
+  likeCount.className="action-count like-count";
+  likeCount.textContent=(v.likeCount||0)+" Likes";
+
+  likeButton.addEventListener("click",()=>likeVideo(v.id,likeButton));
+  likeBox.append(likeButton,likeCount);
+
+  const saveBox=document.createElement("div");
+  const saveButton=document.createElement("button");
+  saveButton.className="action";
+  saveButton.textContent=saved.includes(String(v.id))?"🔖":"＋";
+  saveButton.addEventListener("click",()=>saveVideo(v.id,saveButton));
+
+  const saveLabel=document.createElement("div");
+  saveLabel.className="action-count";
+  saveLabel.textContent=saved.includes(String(v.id))?"Saved":"Save";
+  saveBox.append(saveButton,saveLabel);
+
+  const shareBox=document.createElement("div");
+  const shareButton=document.createElement("button");
+  shareButton.className="action";
+  shareButton.textContent="↗";
+  shareButton.addEventListener("click",()=>shareVideo(v.id));
+
+  const shareLabel=document.createElement("div");
+  shareLabel.className="action-count";
+  shareLabel.textContent="Share";
+  shareBox.append(shareButton,shareLabel);
+
+  actions.append(likeBox,saveBox,shareBox);
   card.append(video,info,actions);
   container.appendChild(card);
+ });
+
+ setupVideoObserver(container);
 }
 
-async function uploadVideo(){
- if(loadingUpload)return;
-
- const file=document.getElementById("videoFile").files[0];
- const caption=document.getElementById("caption").value.trim();
- const button=document.getElementById("uploadButton");
-
- if(!me){message("uploadMessage","Please log in first.");return;}
- if(!file){message("uploadMessage","Choose a video first.");return;}
- if(!file.type.startsWith("video/")){
-  message("uploadMessage","Please choose a video file.");return;
+/* AUTOPLAY AND PAUSE */
+function pauseAllVideos(){
+ document.querySelectorAll("video").forEach(v=>v.pause());
+ if(observer){
+  observer.disconnect();
+  observer=null;
  }
+}
 
- loadingUpload=true;
+function setupVideoObserver(container){
+ if(observer)observer.disconnect();
+
+ if(!("IntersectionObserver" in window))return;
+
+ const root=container.id==="feed"?container:null;
+
+ observer=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+   const video=entry.target;
+
+   if(entry.isIntersecting&&entry.intersectionRatio>=0.65){
+    document.querySelectorAll("video").forEach(other=>{
+     if(other!==video)other.pause();
+    });
+
+    video.muted=true;
+    const result=video.play();
+    if(result&&result.catch)result.catch(()=>{});
+   }else{
+    video.pause();
+   }
+  });
+ },{root,threshold:[0,0.65,1]});
+
+ container.querySelectorAll("video").forEach(v=>observer.observe(v));
+}
+
+/* LIKE AND UNLIKE */
+async function likeVideo(id,button){
+ if(!me)return;
+
+ const video=videos.find(v=>String(v.id)===String(id));
+ if(!video||button.disabled)return;
+
  button.disabled=true;
- button.textContent="UPLOADING...";
- message("uploadMessage","Checking your creator profile...");
-
- let uploadedPath=null;
 
  try{
-  await ensureProfile();
+  if(video.likedByMe){
+   const {error}=await db.from("likes")
+    .delete()
+    .eq("video_id",id)
+    .eq("user_id",me.id);
 
-  const originalName=file.name||"video";
-  const extension=(originalName.split(".").pop()||"mp4").toLowerCase().replace(/[^a-z0-9]/g,"")||"mp4";
-  const path=me.id+"/"+Date.now()+"."+extension;
-  uploadedPath=path;
+   if(error)throw error;
 
-  message("uploadMessage","Uploading video...");
+   video.likedByMe=false;
+   video.likeCount=Math.max(0,(video.likeCount||0)-1);
+  }else{
+   const {error}=await db.from("likes").insert({
+    video_id:id,
+    user_id:me.id
+   });
 
-  const {error:uploadError}=await db.storage
-   .from("videos")
-   .upload(path,file,{contentType:file.type,upsert:false});
-
-  if(uploadError)throw new Error("Storage upload failed: "+uploadError.message);
-
-  const {data:urlData}=db.storage.from("videos").getPublicUrl(path);
-  const publicUrl=urlData?.publicUrl;
-
-  if(!publicUrl)throw new Error("Could not create the public video URL.");
-
-  message("uploadMessage","Saving video to BROTOK...");
-
-  const {error:insertError}=await db.from("videos").insert({
-   user_id:me.id,
-   video_url:publicUrl,
-   caption:caption
-  });
-
-  if(insertError){
-   await db.storage.from("videos").remove([path]);
-   uploadedPath=null;
-   throw new Error("Video uploaded but database saving failed: "+insertError.message);
+   if(error){
+    if(error.code==="23505"){
+     video.likedByMe=true;
+    }else{
+     throw error;
+    }
+   }else{
+    video.likedByMe=true;
+    video.likeCount=(video.likeCount||0)+1;
+   }
   }
 
-  message("uploadMessage","Video uploaded successfully!");
-  document.getElementById("videoFile").value="";
-  document.getElementById("caption").value="";
+  updateVideoLikeDisplays(id,video);
+ }catch(error){
+  alert("Like error: "+error.message);
+  console.error(error);
+ }finally{
+  button.disabled=false;
+ }
+}
 
-  await loadVideos();
-  showPage("home");
+function updateVideoLikeDisplays(id,video){
+ document.querySelectorAll(".action[data-video-id]").forEach(button=>{
+  if(button.dataset.videoId!==String(id))return;
+
+  button.textContent=video.likedByMe?"♥":"♡";
+  button.style.color=video.likedByMe?"#168cff":"white";
+
+  const count=button.parentElement.querySelector(".like-count");
+  if(count)count.textContent=video.likeCount+" Likes";
+ });
+}
+
+/* SAVE AND UNSAVE */
+function saveVideo(id,button){
+ id=String(id);
+
+ if(saved.includes(id)){
+  saved=saved.filter(x=>x!==id);
+ }else{
+  saved.push(id);
+ }
+
+ if(!writeSaved())return;
+
+ if(button){
+  const box=button.parentElement;
+  const label=box.querySelector(".action-count");
+  const isSaved=saved.includes(id);
+
+  button.textContent=isSaved?"🔖":"＋";
+  if(label)label.textContent=isSaved?"Saved":"Save";
+ }
+
+ if(document.getElementById("saved").classList.contains("active")){
+  loadSaved();
+ }
+}
+
+/* LOAD SAVED VIDEOS FROM DATABASE */
+async function loadSaved(){
+ const box=document.getElementById("savedList");
+ box.innerHTML="<p class='muted'>Loading saved videos...</p>";
+
+ saved=readSaved();
+
+ if(!saved.length){
+  box.innerHTML="<p class='muted'>You have not saved any videos yet.</p>";
+  return;
+ }
+
+ const {data,error}=await db.from("videos")
+  .select("*")
+  .in("id",saved);
+
+ if(error){
+  box.innerHTML="<p>Could not load saved videos: "+escapeHTML(error.message)+"</p>";
+  return;
+ }
+
+ let items=data||[];
+
+ const creatorIds=[...new Set(items.map(v=>v.user_id).filter(Boolean))];
+ let creatorMap={};
+
+ if(creatorIds.length){
+  const {data:profiles}=await db.from("profiles")
+   .select("id,username,avatar_url")
+   .in("id",creatorIds);
+
+  (profiles||[]).forEach(p=>creatorMap[p.id]=p);
+ }
+
+ items=items.map(v=>({...v,creator:creatorMap[v.user_id]||null}));
+ items=await addLikesToVideos(items);
+
+ const order=new Map(saved.map((id,index)=>[id,index]));
+ items.sort((a,b)=>(order.get(String(a.id))??999)-(order.get(String(b.id))??999));
+
+ renderVideos(items,box,true);
+}
+
+/* SEARCH DATABASE */
+async function searchVideos(){
+ const q=document.getElementById("searchInput").value.trim();
+ const box=document.getElementById("searchResults");
+
+ if(!q){
+  box.innerHTML="<p>Enter a video caption or creator username to search.</p>";
+  return;
+ }
+
+ box.innerHTML="<p class='muted'>Searching BROTOK...</p>";
+
+ try{
+  const {data:profiles,error:profileError}=await db.from("profiles")
+   .select("id,username,avatar_url")
+   .ilike("username","%"+q.replace(/[%_]/g,"")+"%")
+   .limit(50);
+
+  if(profileError)throw profileError;
+
+  const creatorIds=(profiles||[]).map(p=>p.id);
+
+  let query=db.from("videos").select("*")
+   .order("created_at",{ascending:false})
+   .limit(50);
+
+  const {data:captionVideos,error:videoError}=await db.from("videos")
+   .select("*")
+   .ilike("caption","%"+q.replace(/[%_]/g,"")+"%")
+   .order("created_at",{ascending:false})
+   .limit(50);
+
+  if(videoError)throw videoError;
+
+  let creatorVideos=[];
+
+  if(creatorIds.length){
+   const result=await db.from("videos").select("*")
+    .in("user_id",creatorIds)
+    .order("created_at",{ascending:false})
+    .limit(50);
+
+   if(result.error)throw result.error;
+   creatorVideos=result.data||[];
+  }
+
+  const combined=new Map();
+
+  [...(captionVideos||[]),...creatorVideos].forEach(v=>{
+   combined.set(String(v.id),v);
+  });
+
+  let items=[...combined.values()];
+  const profileMap={};
+
+  (profiles||[]).forEach(p=>profileMap[p.id]=p);
+
+  const missingIds=[...new Set(items.map(v=>v.user_id).filter(id=>id&&!profileMap[id]))];
+
+  if(missingIds.length){
+   const {data:extraProfiles}=await db.from("profiles")
+    .select("id,username,avatar_url")
+    .in("id",missingIds);
+
+   (extraProfiles||[]).forEach(p=>profileMap[p.id]=p);
+  }
+
+  items=items.map(v=>({...v,creator:profileMap[v.user_id]||null}));
+  items=await addLikesToVideos(items);
+
+  renderVideos(items,box,true);
 
  }catch(error){
-  console.error("BROTOK upload error:",error);
-  message("uploadMessage",error.message||"Upload failed. Please try again.");
- }finally{
-  loadingUpload=false;
-  button.disabled=false;
-  button.textContent="UPLOAD VIDEO";
+  console.error(error);
+  box.innerHTML="<p>Search failed: "+escapeHTML(error.message)+"</p>";
  }
+}
+
+/* SHARE VIDEO */
+async function shareVideo(id){
+ const url=location.origin+location.pathname+"?video="+encodeURIComponent(id);
+
+ if(navigator.share){
+  try{
+   await navigator.share({
+    title:"BROTOK",
+    text:"Watch this video on BROTOK",
+    url
+   });
+  }catch(error){}
+ }else{
+  try{
+   await navigator.clipboard.writeText(url);
+   alert("Video link copied.");
+  }catch(error){
+   prompt("Copy this video link:",url);
+  }
+ }
+}
+
+/* OPEN SHARED VIDEO LINK */
+async function handleSharedLink(){
+ const id=new URLSearchParams(location.search).get("video");
+ if(!id)return;
+
+ const box=document.getElementById("sharedVideoBox");
+ box.innerHTML="<p class='muted'>Opening shared video...</p>";
+
+ const {data,error}=await db.from("videos")
+  .select("*")
+  .eq("id",id)
+  .maybeSingle();
+
+ showPage("sharedVideo");
+
+ if(error||!data){
+  box.innerHTML="<p>This video could not be found or is not available.</p>";
+  return;
+ }
+
+ const {data:creator}=await db.from("profiles")
+  .select("id,username,avatar_url")
+  .eq("id",data.user_id)
+  .maybeSingle();
+
+ let item={...data,creator:creator||null};
+ const withLikes=await addLikesToVideos([item]);
+
+ item=withLikes[0];
+ const existing=videos.find(v=>String(v.id)===String(item.id));
+
+ if(existing){
+  Object.assign(existing,item);
+ }else{
+  videos.push(item);
+ }
+
+ renderVideos([item],box,true);
+}
+
+/* PROFILE */
+async function updateMyFollowCounts(){
+ const followerCount=document.getElementById("followerCount");
+ const followingCount=document.getElementById("followingCount");
+
+ const {count:followers,error:followersError}=await db.from("follows")
+  .select("*",{count:"exact",head:true})
+  .eq("following_id",me.id);
+
+ const {count:following,error:followingError}=await db.from("follows")
+  .select("*",{count:"exact",head:true})
+  .eq("follower_id",me.id);
+
+ followerCount.textContent=followersError?"—":(followers??0);
+ followingCount.textContent=followingError?"—":(following??0);
 }
 
 async function loadMyProfile(){
  if(!me)return;
 
- const {data:profile,error}=await db
-  .from("profiles")
-  .select("id,username,phone,bio,avatar_url")
+ const {data:profile,error}=await db.from("profiles")
+  .select("id,username,bio,avatar_url")
   .eq("id",me.id)
   .maybeSingle();
 
@@ -496,23 +1204,27 @@ async function loadMyProfile(){
  myProfile=profile;
 
  if(!myProfile){
-  try{myProfile=await ensureProfile();}
-  catch(e){message("profileUsername",e.message);return;}
+  try{
+   myProfile=await ensureProfile();
+  }catch(error){
+   message("profileUsername",error.message);
+   return;
+  }
  }
 
  document.getElementById("profileUsername").textContent="@"+(myProfile.username||"creator");
  document.getElementById("profileBio").textContent=myProfile.bio||"No bio yet.";
+
  document.getElementById("profileAvatar").src=
-  safeURL(myProfile.avatar_url)||"data:image/svg+xml,"+
-  encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100%" height="100%" fill="#203957"/><text x="50%" y="55%" text-anchor="middle" fill="white" font-size="35">B</text></svg>');
+  safeURL(myProfile.avatar_url)||fallbackAvatar();
 
  document.getElementById("editUsername").value=myProfile.username||"";
- document.getElementById("editPhone").value=myProfile.phone||"";
  document.getElementById("editBio").value=myProfile.bio||"";
  document.getElementById("editAvatar").value=myProfile.avatar_url||"";
 
- const {data:myVideoRows,error:videoError}=await db
-  .from("videos")
+ await loadPrivatePhone();
+
+ const {data:rows,error:videoError}=await db.from("videos")
   .select("*")
   .eq("user_id",me.id)
   .order("created_at",{ascending:false});
@@ -525,39 +1237,31 @@ async function loadMyProfile(){
   return;
  }
 
- const ownVideos=myVideoRows||[];
+ const ownVideos=rows||[];
  document.getElementById("videoCount").textContent=ownVideos.length;
 
  ownVideos.forEach(v=>{
+  const url=safeURL(v.video_url);
+  if(!url)return;
+
   const video=document.createElement("video");
   video.className="profile-video";
-  video.src=v.video_url;
+  video.src=url;
   video.controls=true;
   video.playsInline=true;
+  video.preload="metadata";
   grid.appendChild(video);
  });
 
- const followerCount=document.getElementById("followerCount");
- const followingCount=document.getElementById("followingCount");
- followerCount.textContent="—";
- followingCount.textContent="—";
-
- const {count:followers}=await db.from("follows")
-  .select("*",{count:"exact",head:true})
-  .eq("following_id",me.id);
-
- const {count:following}=await db.from("follows")
-  .select("*",{count:"exact",head:true})
-  .eq("follower_id",me.id);
-
- if(followers!==null)followerCount.textContent=followers;
- if(following!==null)followingCount.textContent=following;
+ await updateMyFollowCounts();
 }
 
+/* EDIT PROFILE */
 function openEditProfile(){
  if(!myProfile)return;
  document.getElementById("editProfile").classList.remove("hidden");
 }
+
 function closeEditProfile(){
  document.getElementById("editProfile").classList.add("hidden");
 }
@@ -573,24 +1277,40 @@ async function saveProfile(){
   const bio=document.getElementById("editBio").value.trim();
   const avatar_url=document.getElementById("editAvatar").value.trim();
 
-  if(!username)throw new Error("Please enter a username.");
+  if(!validUsername(username)){
+   throw new Error("Username must be 3–20 characters and use only letters, numbers and underscores.");
+  }
 
-  const {data,error}=await db.from("profiles").upsert({
-   id:me.id,
-   username,
-   phone,
-   bio,
-   avatar_url
-  },{onConflict:"id"})
-  .select("id,username,phone,bio,avatar_url")
-  .single();
+  if(avatar_url&&!safeURL(avatar_url)){
+   throw new Error("Enter a valid image URL starting with https:// or http://");
+  }
 
-  if(error)throw new Error("Profile saving failed: "+error.message);
+  const {data,error}=await db.from("profiles").update({
+   username,bio,avatar_url
+  }).eq("id",me.id)
+   .select("id,username,bio,avatar_url")
+   .single();
+
+  if(error){
+   if(error.code==="23505")throw new Error("That username is already taken. Choose another one.");
+   throw error;
+  }
+
+  /* PHONE IS STORED SEPARATELY */
+  const {error:phoneError}=await db.from("private_profiles").upsert({
+   user_id:me.id,
+   phone
+  },{onConflict:"user_id"});
+
+  if(phoneError){
+   throw new Error("Profile saved, but phone number could not be saved. Run the private phone SQL setup first. "+phoneError.message);
+  }
 
   myProfile=data;
   message("profileMessage","Profile saved successfully!");
+
   await loadMyProfile();
-  setTimeout(closeEditProfile,700);
+  setTimeout(closeEditProfile,900);
 
  }catch(error){
   message("profileMessage",error.message);
@@ -599,92 +1319,203 @@ async function saveProfile(){
  }
 }
 
-async function likeVideo(id,button){
+/* UPLOAD DURATION CHECK */
+function checkVideoDuration(file){
+ return new Promise((resolve,reject)=>{
+  const url=URL.createObjectURL(file);
+  const video=document.createElement("video");
+
+  video.preload="metadata";
+
+  video.onloadedmetadata=()=>{
+   const duration=video.duration;
+   URL.revokeObjectURL(url);
+
+   if(!Number.isFinite(duration)){
+    reject(new Error("Could not read the video duration."));
+   }else if(duration>MAX_VIDEO_DURATION){
+    reject(new Error("Video must be 3 minutes or shorter."));
+   }else{
+    resolve(duration);
+   }
+  };
+
+  video.onerror=()=>{
+   URL.revokeObjectURL(url);
+   reject(new Error("This video format could not be read. Use MP4 or WebM."));
+  };
+
+  video.src=url;
+ });
+}
+
+/* UPLOAD WITH PROGRESS */
+async function uploadWithProgress(path,file){
+ return new Promise((resolve,reject)=>{
+  const xhr=new XMLHttpRequest();
+
+  const session=currentSession;
+
+  if(!session?.access_token){
+   reject(new Error("Your login session expired. Please log in again."));
+   return;
+  }
+
+  const url=SUPABASE_URL+"/storage/v1/object/videos/"+
+   path.split("/").map(encodeURIComponent).join("/");
+
+  xhr.open("POST",url);
+  xhr.setRequestHeader("apikey",SUPABASE_KEY);
+  xhr.setRequestHeader("Authorization","Bearer "+session.access_token);
+  xhr.setRequestHeader("Content-Type",file.type);
+  xhr.setRequestHeader("x-upsert","false");
+
+  xhr.upload.onprogress=event=>{
+   if(event.lengthComputable){
+    const percent=Math.round(event.loaded/event.total*100);
+    document.getElementById("uploadProgress").style.width=percent+"%";
+    message("uploadMessage","Uploading video... "+percent+"%");
+   }
+  };
+
+  xhr.onload=()=>{
+   if(xhr.status>=200&&xhr.status<300){
+    resolve();
+   }else{
+    let detail=xhr.responseText||"Upload failed.";
+    try{detail=JSON.parse(detail).message||detail;}catch(error){}
+    reject(new Error(detail));
+   }
+  };
+
+  xhr.onerror=()=>reject(new Error("Network error during upload."));
+  xhr.onabort=()=>reject(new Error("Upload cancelled."));
+  xhr.send(file);
+ });
+}
+
+/* UPLOAD VIDEO */
+async function uploadVideo(){
+ if(loadingUpload)return;
+
+ const file=document.getElementById("videoFile").files[0];
+ const caption=document.getElementById("caption").value.trim();
+ const button=document.getElementById("uploadButton");
+
  if(!me){
-  alert("Please log in first.");
+  message("uploadMessage","Please log in first.");
   return;
  }
 
- const video=videos.find(v=>String(v.id)===String(id));
- if(!video)return;
+ if(!file){
+  message("uploadMessage","Choose a video first.");
+  return;
+ }
 
- if(button.disabled)return;
+ if(!["video/mp4","video/webm"].includes(file.type)){
+  message("uploadMessage","Please use MP4 or WebM. MOV is not supported here because some Android browsers cannot play it reliably.");
+  return;
+ }
+
+ if(file.size>MAX_VIDEO_SIZE){
+  message("uploadMessage","Video is too large. Maximum file size is 100 MB.");
+  return;
+ }
+
+ loadingUpload=true;
  button.disabled=true;
+ button.textContent="UPLOADING...";
+ document.getElementById("uploadProgress").style.width="0%";
+
+ let path=null;
 
  try{
-  if(video.likedByMe){
-   const {error}=await db.from("likes")
-    .delete()
-    .eq("video_id",id)
-    .eq("user_id",me.id);
-   if(error)throw error;
-   video.likedByMe=false;
-   video.likeCount=Math.max(0,(video.likeCount||0)-1);
-  }else{
-   const {error}=await db.from("likes").insert({
-    video_id:id,
-    user_id:me.id
-   });
-   if(error)throw error;
-   video.likedByMe=true;
-   video.likeCount=(video.likeCount||0)+1;
+  await checkVideoDuration(file);
+  await ensureProfile();
+
+  const extension=file.type==="video/webm"?"webm":"mp4";
+  path=me.id+"/"+Date.now()+"."+extension;
+
+  await uploadWithProgress(path,file);
+
+  const {data:urlData}=db.storage.from("videos").getPublicUrl(path);
+  const publicUrl=urlData?.publicUrl;
+
+  if(!safeURL(publicUrl))throw new Error("Could not create a valid public video URL.");
+
+  message("uploadMessage","Saving video to BROTOK...");
+
+  const {error:insertError}=await db.from("videos").insert({
+   user_id:me.id,
+   video_url:publicUrl,
+   caption
+  });
+
+  if(insertError){
+   await db.storage.from("videos").remove([path]);
+   path=null;
+   throw new Error("Video uploaded but database saving failed: "+insertError.message);
   }
 
-  button.textContent=video.likedByMe?"♥":"♡";
-  button.style.color=video.likedByMe?"#168cff":"white";
+  message("uploadMessage","Video uploaded successfully!");
+  document.getElementById("videoFile").value="";
+  document.getElementById("caption").value="";
 
-  const count=button.parentElement.querySelector(".like-count");
-  if(count)count.textContent=video.likeCount+" Likes";
+  currentFeed="for-you";
+  videosLoaded=false;
+
+  document.querySelectorAll(".top-tabs button").forEach(b=>b.classList.remove("active"));
+  document.querySelector(".top-tabs button").classList.add("active");
+
+  showPage("home");
+  await loadVideos();
 
  }catch(error){
-  alert("Like error: "+error.message);
-  console.error(error);
+  console.error("BROTOK upload error:",error);
+  message("uploadMessage",error.message||"Upload failed. Please try again.");
  }finally{
+  loadingUpload=false;
   button.disabled=false;
+  button.textContent="UPLOAD VIDEO";
  }
 }
 
-function saveVideo(id){
- if(!saved.includes(id))saved.push(id);
- localStorage.setItem("brotok_saved",JSON.stringify(saved));
- alert("Video saved on this device.");
-}
+/* SESSION LISTENER */
+db.auth.onAuthStateChange((event,session)=>{
+ if(session){
+  currentSession=session;
 
-function loadSaved(){
- const box=document.getElementById("savedList");
- const items=videos.filter(v=>saved.includes(v.id));
- renderVideos(items,box);
-}
-
-async function shareVideo(id){
- const url=location.origin+location.pathname+"?video="+encodeURIComponent(id);
- if(navigator.share){
-  try{await navigator.share({title:"BROTOK",text:"Watch this video on BROTOK",url});}
-  catch(e){}
- }else{
-  try{
-   await navigator.clipboard.writeText(url);
-   alert("Video link copied.");
-  }catch(e){prompt("Copy this video link:",url);}
+  if(!me||me.id!==session.user.id){
+   me=session.user;
+   startApp();
+  }
+ }else if(me){
+  me=null;
+  currentSession=null;
+  location.reload();
  }
-}
-
-function searchVideos(){
- const q=document.getElementById("searchInput").value.toLowerCase().trim();
- const results=videos.filter(v=>
-  (v.caption||"").toLowerCase().includes(q)||
-  (v.creator?.username||"").toLowerCase().includes(q)
- );
- renderVideos(results,document.getElementById("searchResults"));
-}
-
-db.auth.onAuthStateChange((_event,session)=>{
- if(session&&!me){
-  me=session.user;
-  startApp();
- }
- if(!session&&me)location.reload();
 });
+
+/* INITIAL SESSION */
+async function init(){
+ if(!SUPABASE_KEY||SUPABASE_KEY==="YOUR_EXISTING_SUPABASE_ANON_KEY"){
+  message("authMessage","Add your existing Supabase anon key in the code first.");
+  return;
+ }
+
+ const {data,error}=await db.auth.getSession();
+
+ if(error){
+  message("authMessage",error.message);
+  return;
+ }
+
+ if(data.session){
+  currentSession=data.session;
+  me=data.session.user;
+  await startApp();
+ }
+}
 
 init();
 </script>
