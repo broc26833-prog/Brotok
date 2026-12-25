@@ -160,7 +160,6 @@ a{color:var(--light)}
  <button class="navitem" onclick="showPage('about')"><span>ⓘ</span>About</button>
 </nav>
 
-<!-- Edit profile dialog -->
 <div id="editProfile" class="hidden" style="position:fixed;inset:0;background:#000d;z-index:30;overflow:auto;padding:25px 15px">
  <div class="panel" style="max-width:450px;margin:35px auto">
   <div style="display:flex;justify-content:space-between;align-items:center">
@@ -182,9 +181,6 @@ a{color:var(--light)}
 
 <script>
 const SUPABASE_URL="https://rtukbcimnsjydlzpeuvh.supabase.co";
-
-// IMPORTANT:eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ0dWtiY2ltbnNqeWRsenBldXZoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMjM0MDEsImV4cCI6MjExMzU5OTQwMX0.LSkKV20sbj1kh73uXAutNhjM-F4kGBOKbZyawlY3fqY
-// from your previously working BROTOK code.
 const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ0dWtiY2ltbnNqeWRsenBldXZoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMjM0MDEsImV4cCI6MjExMzU5OTQwMX0.LSkKV20sbj1kh73uXAutNhjM-F4kGBOKbZyawlY3fqY";
 
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -248,7 +244,6 @@ async function signIn(){
  await startApp();
 }
 
-/* Make sure the matching profile row exists before video upload. */
 async function ensureProfile(){
  if(!me)throw new Error("You are not logged in.");
 
@@ -319,8 +314,6 @@ function setFeed(type,button){
  loadVideos();
 }
 
-/* Fetch videos and profiles separately.
-   This avoids relying on a Supabase foreign-key join. */
 async function loadVideos(){
  const feed=document.getElementById("feed");
  feed.innerHTML="<p style='text-align:center'>Loading BROTOK...</p>";
@@ -354,6 +347,28 @@ async function loadVideos(){
   creator:profileMap[v.user_id]||null
  }));
 
+ if(videos.length){
+  const videoIds=videos.map(v=>v.id);
+  const {data:likes,error:likesError}=await db
+   .from("likes")
+   .select("video_id,user_id")
+   .in("video_id",videoIds);
+
+  if(likesError){
+   console.error("Likes loading error:",likesError.message);
+   videos=videos.map(v=>({...v,likeCount:0,likedByMe:false}));
+  }else{
+   videos=videos.map(v=>{
+    const videoLikes=(likes||[]).filter(l=>String(l.video_id)===String(v.id));
+    return {
+     ...v,
+     likeCount:videoLikes.length,
+     likedByMe:videoLikes.some(l=>l.user_id===me.id)
+    };
+   });
+  }
+ }
+
  renderVideos(videos,feed);
 }
 
@@ -383,18 +398,15 @@ function renderVideos(list,container){
   const actions=document.createElement("div");
   actions.className="video-actions";
   actions.innerHTML=`
-   <div><button class="action" onclick="likeVideo('${escapeHTML(v.id)}')">♡</button><div class="action-count">Like</div></div>
+   <div><button class="action" onclick="likeVideo('${escapeHTML(v.id)}',this)" style="color:${v.likedByMe?'#168cff':'white'}">${v.likedByMe?'♥':'♡'}</button><div class="action-count like-count">${v.likeCount||0} Likes</div></div>
    <div><button class="action" onclick="saveVideo('${escapeHTML(v.id)}')">🔖</button><div class="action-count">Save</div></div>
-   <div><button class="action" onclick="downloadVideo('${escapeHTML(v.id)}')">⬇</button><div class="action-count">Download</div></div>
    <div><button class="action" onclick="shareVideo('${escapeHTML(v.id)}')">↗</button><div class="action-count">Share</div></div>
   `;
 
   card.append(video,info,actions);
   container.appendChild(card);
- });
 }
 
-/* Repaired upload: ensure profile, upload file, then insert video record. */
 async function uploadVideo(){
  if(loadingUpload)return;
 
@@ -445,7 +457,6 @@ async function uploadVideo(){
   });
 
   if(insertError){
-   // Remove the uploaded file if its database record could not be saved.
    await db.storage.from("videos").remove([path]);
    uploadedPath=null;
    throw new Error("Video uploaded but database saving failed: "+insertError.message);
@@ -468,7 +479,6 @@ async function uploadVideo(){
  }
 }
 
-/* Creator profile */
 async function loadMyProfile(){
  if(!me)return;
 
@@ -527,7 +537,6 @@ async function loadMyProfile(){
   grid.appendChild(video);
  });
 
- // Follower counts are loaded only if the follows table is available.
  const followerCount=document.getElementById("followerCount");
  const followingCount=document.getElementById("followingCount");
  followerCount.textContent="—";
@@ -569,7 +578,9 @@ async function saveProfile(){
   const {data,error}=await db.from("profiles").upsert({
    id:me.id,
    username,
+   phone,
    bio,
+   avatar_url
   },{onConflict:"id"})
   .select("id,username,phone,bio,avatar_url")
   .single();
@@ -579,15 +590,15 @@ async function saveProfile(){
   myProfile=data;
   message("profileMessage","Profile saved successfully!");
   await loadMyProfile();
-
   setTimeout(closeEditProfile,700);
 
  }catch(error){
   message("profileMessage",error.message);
  }finally{
   button.disabled=false;
- policies. It has not been changed here.");
+ }
 }
+
 async function likeVideo(id,button){
  if(!me){
   alert("Please log in first.");
@@ -606,9 +617,7 @@ async function likeVideo(id,button){
     .delete()
     .eq("video_id",id)
     .eq("user_id",me.id);
-
    if(error)throw error;
-
    video.likedByMe=false;
    video.likeCount=Math.max(0,(video.likeCount||0)-1);
   }else{
@@ -616,9 +625,7 @@ async function likeVideo(id,button){
     video_id:id,
     user_id:me.id
    });
-
    if(error)throw error;
-
    video.likedByMe=true;
    video.likeCount=(video.likeCount||0)+1;
   }
@@ -636,6 +643,7 @@ async function likeVideo(id,button){
   button.disabled=false;
  }
 }
+
 function saveVideo(id){
  if(!saved.includes(id))saved.push(id);
  localStorage.setItem("brotok_saved",JSON.stringify(saved));
@@ -646,18 +654,6 @@ function loadSaved(){
  const box=document.getElementById("savedList");
  const items=videos.filter(v=>saved.includes(v.id));
  renderVideos(items,box);
-}
-
-function downloadVideo(id){
- const v=videos.find(x=>String(x.id)===String(id));
- if(!v)return;
- const a=document.createElement("a");
- a.href=v.video_url;
- a.download="BROTOK-video";
- a.target="_blank";
- document.body.appendChild(a);
- a.click();
- a.remove();
 }
 
 async function shareVideo(id){
