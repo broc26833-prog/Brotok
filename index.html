@@ -1498,7 +1498,7 @@ db.auth.onAuthStateChange((event,session)=>{
 
 /* INITIAL SESSION */
 async function init(){
- if(!SUPABASE_KEY||SUPABASE_KEY==="YOUR_EXISTING_SUPABASE_ANON_KEY"){
+ if(!SUPABASE_KEY||SUPABASE_KEY==="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ0dWtiY2ltbnNqeWRsenBldXZoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMjM0MDEsImV4cCI6MjExMzU5OTQwMX0.LSkKV20sbj1kh73uXAutNhjM-F4kGBOKbZyawlY3fqY"){
   message("authMessage","Add your existing Supabase anon key in the code first.");
   return;
  }
