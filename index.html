@@ -891,7 +891,7 @@ function setupVideoObserver(container){
      if(other!==video)other.pause();
     });
 
-    video.muted=true;
+    video.muted=!soundEnabled;
     const result=video.play();
     if(result&&result.catch)result.catch(()=>{});
    }else{
