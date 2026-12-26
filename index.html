@@ -795,7 +795,7 @@ function renderVideos(list,container,compact=true){
   else video.poster="";
   video.controls=true;
   video.loop=true;
-  video.muted=true;
+  video.muted=!soundEnabled;
   video.playsInline=true;
   video.preload="metadata";
 
